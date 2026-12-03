@@ -37,11 +37,22 @@ const origin = () => {
 const statusName = (id) => state.statuses.find((s) => s.id === id)?.name ?? id ?? ''
 
 function setCallout(el, notice) {
+  clearTimeout(el.hideTimer)
   show(el, Boolean(notice))
   if (!notice) return
+  const tone = notice.tone ?? 'danger'
   el.classList.remove('danger', 'warning')
-  el.classList.add(notice.tone ?? 'danger')
+  el.classList.add(tone)
   el.textContent = notice.text
+  const close = document.createElement('button')
+  close.type = 'button'
+  close.className = 'callout-close'
+  close.textContent = '×'
+  close.title = '닫기'
+  close.setAttribute('aria-label', '닫기')
+  close.onclick = () => setCallout(el, null)
+  el.prepend(close)
+  if (tone === 'danger') el.hideTimer = setTimeout(() => show(el, false), 10_000)
 }
 const setError = (text) => setCallout($('error'), text && { tone: 'danger', text })
 

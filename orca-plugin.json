@@ -1,0 +1,47 @@
+{
+  "manifestVersion": 2,
+  "id": "orca-task",
+  "name": "Orca Task",
+  "version": "0.1.0",
+  "description": "Redmine 호환 API에서 프로젝트별 일감을 최신순으로 가져옵니다.",
+  "engines": {
+    "orca": ">=1.4.246"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "panels": [
+      {
+        "id": "orca-task",
+        "title": "일감",
+        "icon": "file-text",
+        "entry": "src/panel.tsx",
+        "ui": "components"
+      }
+    ],
+    "settings": [
+      {
+        "key": "apiUrl",
+        "title": "API 주소",
+        "type": "string",
+        "default": "http://localhost:3000/api",
+        "placeholder": "http://localhost:3000/api"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "settings:own"
+    },
+    {
+      "kind": "secrets:own"
+    },
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "terminal:send"
+    }
+  ]
+}

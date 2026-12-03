@@ -5,7 +5,7 @@
   "version": "0.1.0",
   "description": "Redmine 호환 API에서 프로젝트별 일감을 최신순으로 가져옵니다.",
   "engines": {
-    "orca": ">=1.4.246"
+    "orca": ">=1.4.274"
   },
   "execution": "trusted-worker",
   "pluginApi": 1,
@@ -15,7 +15,10 @@
       {
         "id": "orca-task",
         "title": "일감",
-        "icon": "file-text",
+        "icon": {
+          "path": "M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2 M9 14l2 2 4-4",
+          "mode": "stroke"
+        },
         "entry": "panel/index.html"
       }
     ],

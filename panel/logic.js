@@ -30,6 +30,12 @@ export function changes(issue, d) {
   return out
 }
 
+/** 진행률로 정한 상태 id: 0 신규, 100 완료, 그 사이 진행. 이름으로 찾고 없으면 undefined. */
+export function statusForRatio(ratio, statuses) {
+  const name = ratio <= 0 ? '신규' : ratio >= 100 ? '완료' : '진행'
+  return statuses.find((s) => s.name === name)?.id
+}
+
 export function validateDraft(d) {
   if (d.start_date && d.due_date && d.start_date > d.due_date) return '완료기한이 시작일보다 빠릅니다.'
   return null

@@ -1,5 +1,5 @@
 import { assert, test } from 'orca/testing'
-import { changes, filterIssues, relativeTime, renderMarkdown, toDraft, validateDraft } from './logic.js'
+import { changes, filterIssues, relativeTime, renderMarkdown, statusForRatio, toDraft, validateDraft } from './logic.js'
 
 const png = 'data:image/png;base64,iVBORw0KGgo='
 
@@ -49,4 +49,12 @@ test('상대 시간', () => {
   assert.equal(relativeTime(now - 30_000, now), '방금')
   assert.equal(relativeTime(now - 5 * 60_000, now), '5분 전')
   assert.equal(relativeTime(now - 26 * 3600_000, now), '1일 전')
+})
+
+test('진행률 → 상태: 0 신규, 1~99 진행, 100 완료, 없으면 undefined', () => {
+  const st = [{ id: 'NEW', name: '신규' }, { id: 'IN_PROGRESS', name: '진행' }, { id: 'DONE', name: '완료' }]
+  assert.equal(statusForRatio(0, st), 'NEW')
+  assert.equal(statusForRatio(50, st), 'IN_PROGRESS')
+  assert.equal(statusForRatio(100, st), 'DONE')
+  assert.equal(statusForRatio(50, [{ id: 'NEW', name: '신규' }]), undefined)
 })

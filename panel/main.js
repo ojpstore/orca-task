@@ -6,6 +6,7 @@ import {
   filterIssues,
   relativeTime,
   renderMarkdown,
+  statusForRatio,
   toDraft,
   validateDraft
 } from './logic.js'
@@ -164,7 +165,7 @@ function renderList() {
   list.innerHTML = shown
     .map((i) => {
       const off = i.description ? '' : ' disabled title="설명 없음"'
-      return `<div class="cols row" data-id="${i.id}" title="더블클릭하면 상세">
+      return `<div class="cols row" data-id="${i.id}" title="클릭하면 상세">
         <span><span class="badge accent">#${i.id}</span></span>
         <div class="grow">
           <div class="title" title="${escapeHtml(i.subject)}">${escapeHtml(i.subject)}</div>
@@ -182,14 +183,11 @@ function renderList() {
 const issueOf = (el) => state.issues?.find((i) => String(i.id) === el?.closest('.row')?.dataset.id)
 
 $('list').addEventListener('click', (event) => {
-  const button = event.target.closest('button[data-act]')
-  const issue = issueOf(button)
-  if (button && issue) void sendToTerminal(issue, button.dataset.act === 'run', $('notice'))
-})
-$('list').addEventListener('dblclick', (event) => {
-  if (event.target.closest('button')) return
+  const button = event.target.closest('button')
   const issue = issueOf(event.target)
-  if (issue) void openDetail(issue)
+  if (!issue) return
+  if (button?.dataset.act) void sendToTerminal(issue, button.dataset.act === 'run', $('notice'))
+  else if (!button) void openDetail(issue)
 })
 
 /* ---------- 적용 / 실행 ---------- */
@@ -284,7 +282,12 @@ const edit = (patch) => {
   renderDetail()
 }
 $('dStatus').addEventListener('change', (e) => edit({ status: e.target.value }))
-$('dRatio').addEventListener('input', (e) => edit({ done_ratio: Number(e.target.value) }))
+$('dRatio').addEventListener('input', (e) => {
+  const done_ratio = Number(e.target.value)
+  const status = statusForRatio(done_ratio, state.statuses) ?? state.detail.draft.status
+  edit({ done_ratio, status })
+  $('dStatus').value = status
+})
 $('dStart').addEventListener('change', (e) => edit({ start_date: e.target.value }))
 $('dDue').addEventListener('change', (e) => edit({ due_date: e.target.value }))
 $('dRevert').addEventListener('click', () => {

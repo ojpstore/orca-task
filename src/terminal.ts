@@ -1,8 +1,25 @@
 // orca_sticky_notes 의 worker.mjs 에서 옮겨 온 "활성 터미널에 텍스트 입력/실행" 로직.
 import { execFile } from 'node:child_process'
-import { existsSync } from 'node:fs'
-import { homedir } from 'node:os'
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { homedir, tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
+
+const IMAGE = /!\[[^\]]*\]\(data:image\/(png|jpe?g|gif|webp|bmp);base64,([A-Za-z0-9+/=]+)[^)]*\)/gi
+
+/** 설명 속 data URI 이미지를 dir 에 파일로 쓰고 그 절대 경로로 바꾼다.
+ *  터미널엔 글자만 갈 수 있어서, 에이전트(Claude Code, Codex)가 경로로 이미지를 열게 한다. */
+export function imagesToFiles(md: string, dir: string, prefix: string): string {
+  let n = 0
+  return md.replace(IMAGE, (_m, type: string, data: string) => {
+    mkdirSync(dir, { recursive: true })
+    const file = join(dir, `${prefix}-${++n}.${type.toLowerCase().replace('jpeg', 'jpg')}`)
+    writeFileSync(file, Buffer.from(data, 'base64'))
+    return file
+  })
+}
+
+// ponytail: 임시 폴더에 덮어쓰기만 하고 지우지 않는다. 쌓이면 정리 로직 추가.
+export const IMAGE_DIR = join(tmpdir(), 'orca-task-images')
 
 // 붙여넣기와 Enter가 한 덩어리로 오면 에이전트 TUI가 Enter를 줄바꿈으로 받을 수 있다. 제출이 안 되면 늘린다.
 const ENTER_DELAY_MS = 300

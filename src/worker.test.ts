@@ -7,7 +7,7 @@ test('API 키로 프로젝트와 최신순 일감을 가져온다', async () => 
   globalThis.fetch = (async (url: string, init?: RequestInit) => {
     calls.push({ url, key: new Headers(init?.headers).get('X-Redmine-API-Key'), method: init?.method, body: init?.body })
     if (init?.method === 'PUT') return new Response(null, { status: 204 })
-    const body = url.includes('/projects') ? { projects: [{ id: 1, name: 'P' }] } : { issues: [{ id: 7 }] }
+    const body = url.includes('/projects') ? { projects: [{ id: 1, name: 'P' }] } : url.includes('/issues/7?') ? { issue: { id: 7 } } : { issues: [{ id: 7 }] }
     return new Response(JSON.stringify(body), { status: 200 })
   }) as typeof fetch
   try {
@@ -18,10 +18,12 @@ test('API 키로 프로젝트와 최신순 일감을 가져온다', async () => 
     assert.equal(calls[0].url, 'http://x/api/v1/projects?limit=100')
     assert.equal(calls[1].url, 'http://x/api/v1/issues?project_id=1&status_id=open&sort=created_on%3Adesc&limit=100')
     assert.equal(calls[1].key, 'k')
+    await worker.request('issues.get', { id: 7 })
+    assert.equal(calls.at(-1)!.url, 'http://x/api/v1/issues/7?include=images')
     assert.equal(await worker.request('issues.update', { id: 7, issue: { status: 'CLOSED' } }), null)
-    assert.equal(calls[2].url, 'http://x/api/v1/issues/7')
-    assert.equal(calls[2].method, 'PUT')
-    assert.equal(calls[2].body, '{"issue":{"status":"CLOSED"}}')
+    assert.equal(calls[3].url, 'http://x/api/v1/issues/7')
+    assert.equal(calls[3].method, 'PUT')
+    assert.equal(calls[3].body, '{"issue":{"status":"CLOSED"}}')
     await worker.deactivate()
   } finally {
     globalThis.fetch = realFetch

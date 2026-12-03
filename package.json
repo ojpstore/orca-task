@@ -1,6 +1,7 @@
 {
   "name": "orca-task",
   "private": true,
+  "type": "module",
   "scripts": {
     "typecheck": "tsc -p ."
   },

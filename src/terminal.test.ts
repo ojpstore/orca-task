@@ -45,3 +45,20 @@ test('번들 CLI 우선, CLI 실패 이유 전달', () => {
   assert.equal(orcaCli(join('C:', 'Orca', 'Orca.exe'), () => false), 'orca')
   assert.throws(() => cliResult(new Error('x'), JSON.stringify({ ok: false, error: { message: 'Start Orca.' } })), /Start Orca\./)
 })
+
+test('설명 속 data URI 이미지는 임시 파일로 쓰고 경로로 바꾼다', async () => {
+  const { mkdtempSync, readFileSync, rmSync } = await import('node:fs')
+  const { tmpdir } = await import('node:os')
+  const { imagesToFiles } = await import('./terminal')
+  const dir = mkdtempSync(join(tmpdir(), 'orca-task-test-'))
+  try {
+    const out = imagesToFiles('- 개발\n\n![](data:image/png;base64,iVBORw0KGgo=#w=248)\n![a](data:image/jpeg;base64,/9j/)', dir, 'issue-1')
+    const png = join(dir, 'issue-1-1.png')
+    const jpg = join(dir, 'issue-1-2.jpg')
+    assert.equal(out, `- 개발\n\n${png}\n${jpg}`)
+    assert.deepEqual([...readFileSync(png).subarray(0, 4)], [0x89, 0x50, 0x4e, 0x47])
+    assert.equal(imagesToFiles('그림 없음 ![](/files/9)', dir, 'x'), '그림 없음 ![](/files/9)')
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})

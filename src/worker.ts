@@ -1,7 +1,7 @@
 // API 호출은 worker에서만: 패널은 네트워크를 못 쓴다.
 import type { OrcaWorkerApi } from 'orca/worker'
 import type { Issue, Project, Status } from './protocol'
-import { activeTerminalId, listTerminals, terminalInput, typeAndRun } from './terminal'
+import { IMAGE_DIR, activeTerminalId, imagesToFiles, listTerminals, terminalInput, typeAndRun } from './terminal'
 
 export const DEFAULT_API_URL = 'http://localhost:3000/api'
 export const API_KEY = 'apiKey'
@@ -36,7 +36,9 @@ export default function activate(orca: OrcaWorkerApi): void {
     await api(orca, `/issues/${id}`, { method: 'PUT', body: { issue } })
     return null
   })
-  orca.panels.handle('terminal.apply', async ({ text, run }) => {
+  orca.panels.handle('terminal.apply', async ({ issueId, run }) => {
+    const issue = (await api<{ issue: Issue }>(orca, `/issues/${issueId}?include=images`)).issue
+    const text = imagesToFiles(issue.description ?? '', IMAGE_DIR, `issue-${issueId}`)
     const context = await orca.host.call('workspace.readContext')
     if (!context) return { error: '열린 워크스페이스가 없습니다.' }
     const { terminals, visualLayouts } = await listTerminals()
@@ -49,6 +51,10 @@ export default function activate(orca: OrcaWorkerApi): void {
     if (!(await typeAndRun(send, input, run && !flattened))) return { error: '터미널이 입력을 받지 않았습니다.' }
     return { title: String(target?.title ?? '터미널'), flattened }
   })
+  // 상세 표시용: 본문 이미지가 data URI(base64)로 바뀐 설명. 터미널로 보낼 땐 쓰지 않는다(원문 사용).
+  orca.panels.handle('issues.get', async ({ id }) =>
+    (await api<{ issue: Issue }>(orca, `/issues/${id}?include=images`)).issue
+  )
   orca.panels.handle('issues.list', async ({ projectId, status = 'open' }) => {
     const q = new URLSearchParams({ project_id: projectId, status_id: status, sort: 'created_on:desc', limit: '100' })
     return (await api<{ issues: Issue[] }>(orca, `/issues?${q}`)).issues

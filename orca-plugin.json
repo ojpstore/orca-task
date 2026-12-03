@@ -16,8 +16,7 @@
         "id": "orca-task",
         "title": "일감",
         "icon": "file-text",
-        "entry": "src/panel.tsx",
-        "ui": "components"
+        "entry": "panel/index.html"
       }
     ],
     "settings": [
@@ -42,6 +41,9 @@
     },
     {
       "kind": "terminal:send"
+    },
+    {
+      "kind": "storage:own"
     }
   ]
 }

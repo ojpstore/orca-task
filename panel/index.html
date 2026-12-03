@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 10px;
+        font: 13px var(--orca-font-sans, system-ui), sans-serif;
+        color: var(--orca-foreground);
+        background: var(--orca-background);
+      }
+      [hidden] { display: none !important; }
+      button, input, select { font: inherit; color: inherit; }
+      .muted { color: var(--orca-muted-foreground); }
+      .xs { font-size: 11px; }
+
+      /* 공통 컨트롤 */
+      .input, select.input {
+        height: 30px;
+        padding: 0 9px;
+        border: 1px solid var(--orca-input);
+        border-radius: var(--orca-radius, 6px);
+        background: transparent;
+        outline: none;
+      }
+      .input:focus { border-color: var(--orca-ring); box-shadow: 0 0 0 2px color-mix(in srgb, var(--orca-ring) 30%, transparent); }
+      select.input option { background: var(--orca-popover); color: var(--orca-popover-foreground); }
+      .btn {
+        height: 28px;
+        padding: 0 10px;
+        border: 1px solid var(--orca-border);
+        border-radius: var(--orca-radius, 6px);
+        background: var(--orca-secondary);
+        color: var(--orca-secondary-foreground);
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .btn:hover:not(:disabled) { background: var(--orca-accent); color: var(--orca-accent-foreground); }
+      .btn:disabled { opacity: 0.45; cursor: default; }
+      .btn.primary { background: var(--orca-primary); color: var(--orca-primary-foreground); border-color: transparent; }
+      .btn.ghost { background: transparent; border-color: transparent; }
+      .pill {
+        height: 22px;
+        padding: 0 9px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        background: transparent;
+      }
+      .icon-btn {
+        width: 28px; height: 28px; padding: 0;
+        border: none; background: transparent; border-radius: 6px;
+        cursor: pointer; display: inline-grid; place-items: center;
+      }
+      .icon-btn:hover { background: var(--orca-accent); }
+      .icon-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .badge {
+        display: inline-block;
+        padding: 1px 7px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        background: var(--orca-muted);
+        color: var(--orca-foreground);
+        white-space: nowrap;
+      }
+      .badge.accent { background: var(--orca-primary); color: var(--orca-primary-foreground); }
+      .callout {
+        padding: 8px 10px;
+        border-radius: var(--orca-radius, 6px);
+        border: 1px solid var(--orca-border);
+        margin: 0 0 10px;
+      }
+      .callout.danger { border-color: var(--orca-destructive); color: var(--orca-destructive); }
+      .callout.warning { border-color: #d89614; color: #d89614; }
+
+      /* 초기 설정 */
+      .form { display: grid; gap: 10px; }
+      .field { display: grid; gap: 4px; }
+      .field > span { font-size: 12px; font-weight: 600; }
+
+      /* 목록 */
+      .toolbar { display: flex; gap: 4px; align-items: center; margin-bottom: 8px; }
+      .toolbar select { width: 194px; }
+      #filter { width: 100%; margin-bottom: 8px; }
+      .tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--orca-border); margin-bottom: 6px; }
+      .tab {
+        padding: 6px 10px;
+        border: none; background: none; cursor: pointer;
+        color: var(--orca-muted-foreground);
+        border-bottom: 2px solid transparent; margin-bottom: -1px;
+      }
+      .tab[aria-selected='true'] { color: var(--orca-foreground); font-weight: 600; border-bottom-color: var(--orca-foreground); }
+      .cols { display: grid; grid-template-columns: 44px 1fr auto; gap: 8px; align-items: center; }
+      .head { padding: 2px 8px; font-size: 11px; font-weight: 600; color: var(--orca-muted-foreground); }
+      .row {
+        padding: 7px 8px;
+        border: 1px solid var(--orca-border);
+        border-radius: var(--orca-radius, 6px);
+        margin-top: 4px;
+        cursor: default;
+        user-select: none;
+      }
+      .row:hover { background: var(--orca-accent); }
+      .title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+      .actions { display: flex; gap: 4px; }
+      .grow { min-width: 0; }
+      .mt { margin: 10px 0 0; }
+      .saved { margin-right: auto; align-self: center; }
+      .empty { padding: 24px 0; text-align: center; color: var(--orca-muted-foreground); }
+
+      /* 상세 모달 */
+      .backdrop {
+        position: fixed; inset: 0;
+        background: rgb(0 0 0 / 0.55);
+        display: grid; place-items: center;
+        padding: 12px;
+        z-index: 10;
+      }
+      .modal {
+        width: 100%;
+        max-height: 100%;
+        overflow: auto;
+        background: var(--orca-popover);
+        color: var(--orca-popover-foreground);
+        border: 1px solid var(--orca-border);
+        border-radius: calc(var(--orca-radius, 6px) + 4px);
+        box-shadow: 0 12px 40px rgb(0 0 0 / 0.4);
+      }
+      .modal header { display: flex; gap: 8px; align-items: flex-start; padding: 14px 14px 8px; }
+      .modal header > div { flex: 1; min-width: 0; }
+      .modal h2 { margin: 6px 0 0; font-size: 16px; line-height: 1.35; word-break: break-word; }
+      .badges { display: flex; flex-wrap: wrap; gap: 4px; }
+      .section { margin: 0 14px 12px; padding: 12px; border: 1px solid var(--orca-border); border-radius: var(--orca-radius, 6px); background: var(--orca-card); }
+      .section > h3 { margin: 0 0 10px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
+      .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .grid2 .input { width: 100%; }
+      .ratio { display: flex; gap: 8px; align-items: center; height: 30px; }
+      .ratio input { flex: 1; }
+      .foot { display: flex; justify-content: flex-end; gap: 6px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--orca-border); }
+      dl { display: grid; grid-template-columns: max-content 1fr; gap: 5px 14px; margin: 0; }
+      dt { color: var(--orca-muted-foreground); }
+      dd { margin: 0; }
+      .md { line-height: 1.55; word-break: break-word; }
+      .md > :first-child { margin-top: 0; }
+      .md > :last-child { margin-bottom: 0; }
+      .md img { max-width: 100%; height: auto; border-radius: 4px; border: 1px solid var(--orca-border); }
+      .md pre { padding: 8px; overflow: auto; background: var(--orca-muted); border-radius: 4px; font-family: var(--orca-font-mono, monospace); }
+      .md code { font-family: var(--orca-font-mono, monospace); }
+      .md blockquote { margin: 0; padding-left: 10px; border-left: 3px solid var(--orca-border); color: var(--orca-muted-foreground); }
+      .md a { color: inherit; }
+    </style>
+  </head>
+  <body>
+    <p id="booting" class="muted">불러오는 중…</p>
+
+    <!-- 초기 설정 -->
+    <form id="setup" class="form" hidden>
+      <label class="field"><span>API 주소</span><input id="apiUrl" class="input" /></label>
+      <label class="field"><span>API 키</span><input id="apiKey" class="input" type="password" placeholder="X-Redmine-API-Key" autocomplete="off" /></label>
+      <div class="toolbar">
+        <button class="btn primary" type="submit">저장</button>
+        <button id="setupCancel" class="btn ghost" type="button">취소</button>
+      </div>
+      <div id="setupError" class="callout danger" hidden></div>
+    </form>
+
+    <!-- 목록 -->
+    <main id="main" hidden>
+      <div class="toolbar">
+        <select id="project" class="input" aria-label="프로젝트"></select>
+        <button id="refresh" class="icon-btn" title="새로고침" aria-label="새로고침">
+          <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16" /><path d="M3 21v-5h5" /><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8" /><path d="M21 3v5h-5" /></svg>
+        </button>
+        <button id="openSetup" class="icon-btn" title="설정" aria-label="설정">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></svg>
+        </button>
+      </div>
+      <div id="error" class="callout danger" hidden></div>
+      <input id="filter" class="input" type="search" placeholder="제목 또는 #번호로 필터" aria-label="필터" />
+      <div id="notice" class="callout" hidden></div>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" data-tab="open">진행 중</button>
+        <button class="tab" role="tab" data-tab="closed">완료</button>
+      </div>
+      <div class="cols head"><span>번호</span><span>제목</span><span>작업</span></div>
+      <div id="list"></div>
+    </main>
+
+    <!-- 상세 모달 -->
+    <div id="backdrop" class="backdrop" hidden>
+      <div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+        <header>
+          <div>
+            <div id="dBadges" class="badges"></div>
+            <h2 id="dTitle"></h2>
+          </div>
+          <button id="dClose" class="icon-btn" title="닫기 (Esc)" aria-label="닫기">
+            <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" /></svg>
+          </button>
+        </header>
+
+        <section class="section">
+          <h3>편집</h3>
+          <div class="grid2">
+            <label class="field"><span>상태</span><select id="dStatus" class="input"></select></label>
+            <label class="field"><span>진행률</span>
+              <span class="ratio"><input id="dRatio" type="range" min="0" max="100" step="10" /><b id="dRatioText"></b></span>
+            </label>
+            <label class="field"><span>시작일</span><input id="dStart" class="input" type="date" /></label>
+            <label class="field"><span>완료기한</span><input id="dDue" class="input" type="date" /></label>
+          </div>
+          <div id="dError" class="callout danger mt" hidden></div>
+          <div class="foot">
+            <span id="dSaved" class="muted saved" hidden>저장했습니다.</span>
+            <button id="dRevert" class="btn ghost" type="button">되돌리기</button>
+            <button id="dSave" class="btn primary" type="button">저장</button>
+          </div>
+        </section>
+
+        <section class="section">
+          <h3>정보</h3>
+          <dl id="dInfo"></dl>
+        </section>
+
+        <section class="section">
+          <h3>설명
+            <span class="actions">
+              <button id="dApply" class="btn pill" type="button">적용</button>
+              <button id="dRun" class="btn pill" type="button">실행</button>
+            </span>
+          </h3>
+          <div id="dNotice" class="callout" hidden></div>
+          <div id="dDesc" class="md"></div>
+        </section>
+      </div>
+    </div>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

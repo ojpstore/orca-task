@@ -48,6 +48,7 @@
         font-size: 11px;
         font-weight: 600;
         background: transparent;
+        border-color: color-mix(in srgb, var(--orca-foreground) 35%, transparent);
       }
       .icon-btn {
         width: 28px; height: 28px; padding: 0;
@@ -108,7 +109,7 @@
       .head { padding: 2px 8px; font-size: 11px; font-weight: 600; color: var(--orca-muted-foreground); }
       .row {
         padding: 7px 8px;
-        border: 1px solid var(--orca-border);
+        border: 1px solid color-mix(in srgb, var(--orca-foreground) 22%, transparent);
         border-radius: var(--orca-radius, 6px);
         margin-top: 4px;
         cursor: default;
@@ -197,7 +198,7 @@
       <input id="filter" class="input" type="search" placeholder="제목 또는 #번호로 필터" aria-label="필터" />
       <div id="notice" class="callout" hidden></div>
       <div class="tabs" role="tablist">
-        <button class="tab" role="tab" data-tab="open">진행 중</button>
+        <button class="tab" role="tab" data-tab="open">신규·진행</button>
         <button class="tab" role="tab" data-tab="closed">완료</button>
       </div>
       <div class="cols head"><span>번호</span><span>제목</span><span>작업</span></div>

@@ -1,5 +1,5 @@
 import { assert, test } from 'orca/testing'
-import { changes, filterIssues, relativeTime, renderMarkdown, statusForRatio, toDraft, validateDraft } from './logic.js'
+import { changes, filterIssues, progressFirst, relativeTime, renderMarkdown, statusForRatio, toDraft, validateDraft } from './logic.js'
 
 const png = 'data:image/png;base64,iVBORw0KGgo='
 
@@ -57,4 +57,10 @@ test('진행률 → 상태: 0 신규, 1~99 진행, 100 완료, 없으면 undefin
   assert.equal(statusForRatio(50, st), 'IN_PROGRESS')
   assert.equal(statusForRatio(100, st), 'DONE')
   assert.equal(statusForRatio(50, [{ id: 'NEW', name: '신규' }]), undefined)
+})
+
+test('정렬: 진행 먼저, 나머지 순서 유지', () => {
+  const name = (s) => ({ N: '신규', P: '진행' })[s]
+  const list = [{ id: 3, status: 'N' }, { id: 2, status: 'P' }, { id: 1, status: 'N' }]
+  assert.deepEqual(progressFirst(list, name).map((i) => i.id), [2, 3, 1])
 })

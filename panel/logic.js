@@ -12,6 +12,10 @@ export function filterIssues(list, query) {
   return list.filter((i) => i.subject.toLowerCase().includes(q) || `#${i.id}`.includes(q) || String(i.id) === q)
 }
 
+/** 상태 이름이 '진행'인 일감을 앞으로. 나머지 순서(최신 등록순)는 그대로. */
+export const progressFirst = (list, statusName) =>
+  [...list].sort((a, b) => (statusName(b.status) === '진행') - (statusName(a.status) === '진행'))
+
 export const toDraft = (i) => ({
   status: i.status ?? '',
   start_date: i.start_date ?? '',

@@ -4,6 +4,7 @@ import {
   changes,
   escapeHtml,
   filterIssues,
+  progressFirst,
   relativeTime,
   renderMarkdown,
   statusForRatio,
@@ -160,7 +161,7 @@ function renderList() {
   if (!state.projectId) return (list.innerHTML = `<div class="empty">프로젝트를 선택하세요.</div>`)
   if (!state.issues) return (list.innerHTML = `<div class="empty">${state.loading ? '불러오는 중…' : ''}</div>`)
   const query = $('filter').value
-  const shown = filterIssues(state.issues, query)
+  const shown = progressFirst(filterIssues(state.issues, query), statusName)
   if (!shown.length) {
     list.innerHTML = `<div class="empty">${query.trim() ? '필터와 맞는 일감이 없습니다.' : '일감이 없습니다.'}</div>`
     return

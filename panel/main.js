@@ -36,6 +36,9 @@ const origin = () => {
   }
 }
 const statusName = (id) => state.statuses.find((s) => s.id === id)?.name ?? id ?? ''
+const isClosed = (id) => !!state.statuses.find((s) => s.id === id)?.is_closed
+/** 적용/실행 막는 이유. 없으면 '' */
+const sendBlock = (i) => (isClosed(i.status) ? '완료된 일감' : i.description ? '' : '설명 없음')
 
 function setCallout(el, notice) {
   clearTimeout(el.hideTimer)
@@ -164,7 +167,8 @@ function renderList() {
   }
   list.innerHTML = shown
     .map((i) => {
-      const off = i.description ? '' : ' disabled title="설명 없음"'
+      const why = sendBlock(i)
+      const off = why ? ` disabled title="${why}"` : ''
       return `<div class="cols row" data-id="${i.id}" title="클릭하면 상세">
         <span><span class="badge accent">#${i.id}</span></span>
         <div class="grow">
@@ -267,7 +271,7 @@ function renderDetail() {
   const dirty = Object.keys(changes(issue, draft)).length > 0
   $('dSave').disabled = !dirty || state.loading
   $('dRevert').disabled = !dirty || state.loading
-  $('dApply').disabled = $('dRun').disabled = !issue.description
+  $('dApply').disabled = $('dRun').disabled = !!sendBlock(issue)
 }
 
 function closeDetail() {
